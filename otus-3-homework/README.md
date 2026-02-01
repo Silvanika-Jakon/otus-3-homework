@@ -1,20 +1,21 @@
 # Домашнее задание: Файловые системы и LVM-1
 ## Задание
-На виртуальной машине с Ubuntu 24.04 и LVM.
-• Уменьшить том под / до 8G.
-• Выделить том под /home.
-• Выделить том под /var - сделать в mirror.
-• /home - сделать том для снапшотов.
+На виртуальной машине с Ubuntu 24.04 и LVM.  
+ • Уменьшить том под / до 8G.  
+• Выделить том под /home.  
+• Выделить том под /var - сделать в mirror.  
+• /home - сделать том для снапшотов.  
 • Прописать монтирование в fstab. Попробовать с разными опциями и разными файловыми системами (на выбор).
-• Работа со снапшотами:
-  • сгенерить файлы в /home/;
-  • снять снапшот;
-  • удалить часть файлов;
-  • восстановиться со снапшота.
-• (со звездочкой) На дисках попробовать поставить btrfs/zfs — с кэшем, снапшотами и разметить там каталог /opt.
+• Работа со снапшотами:  
+  • сгенерить файлы в /home/;  
+  • снять снапшот;  
+  • удалить часть файлов;  
+  • восстановиться со снапшота.  
+• (со звездочкой) На дисках попробовать поставить btrfs/zfs — с кэшем, снапшотами и разметить там каталог /opt.  
 
 ## Выполнение:
 ### Задание 1.
+```
 pvcreate /dev/sdb
 vgcreate vg_root /dev/sdb
 lvcreate -n lv_root -l +100%FREE /dev/vg_root
@@ -70,8 +71,9 @@ sde                        8:64   0   10G  0 disk
 lvremove /dev/vg_root/lv_root
 vgremove /dev/vg_root
 pvremove /dev/sdb
-
+```  
 ### Задание 2.
+```
 lvcreate -n lv_home -L 2G /dev/ubuntu-vg
 lvcreate -n lv_home -L 2G /dev/vg0
 mkfs.ext4 /dev/vg0/lv_home
@@ -81,8 +83,9 @@ rm -rf /home/*
 umount /mnt
 mount /dev/vg0/lv_home /home
 echo "`blkid | grep home | awk '{print $2}'` /home ext4 defaults 0 0" >> /etc/fstab
-
+```  
 ### Задание 3.
+```
 pvcreate /dev/sdc /dev/sdd
 vgcreate vg_var /dev/sdc /dev/sdd
 lvcreate -L 950M -m1 -n lv_var vg_var
@@ -114,9 +117,10 @@ sdd                        8:48   0   10G  0 disk
 └─vg_var-lv_var_rimage_1 253:4    0  952M  0 lvm
   └─vg_var-lv_var        253:5    0  952M  0 lvm  /var
 sde                        8:64   0   10G  0 disk
-
+```  
 ### Задание 4.
-Вид файла /etc/fstab:
+Вид файла /etc/fstab:  
+```
 # /etc/fstab: static file system information.
 #
 # Use 'blkid' to print the universally unique identifier for a
@@ -130,8 +134,9 @@ sde                        8:64   0   10G  0 disk
 /dev/disk/by-uuid/8b962558-05a8-4aa5-b768-4f56b0cecb9e /boot ext4 defaults 0 1
 UUID="989f9366-46f6-4919-9127-7ca2f70070df"  /var ext4 nofail,nodev 0 0
 UUID="a172b3ae-a662-4406-a50e-0e51eff0d922"  /home ext4 defaults 0 0
-
+```  
 ### Задание 5.
+```
 touch /home/file{1..20}
 lvcreate -L 100MB -s -n home_snap /dev/vg0/lv_home
 rm -f /home/file{11..20}
@@ -146,8 +151,9 @@ ls /home
 Вывод:
 file1   file11  file13  file15  file17  file19  file20  file4  file6  file8  lost+found  typescript  user
 file10  file12  file14  file16  file18  file2   file3   file5  file7  file9  s-ansb-it   ubuntu
-
+```  
 ### Задание со звездочкой
+```
 apt install zfsutils-linux -y
 zpool create -f zfs_test mirror /dev/sdb /dev/sde
 zpool status
@@ -203,7 +209,7 @@ config:
           zpool_cache  ONLINE       0     0     0
 
 errors: No known data errors
-
+```
 
 
 
